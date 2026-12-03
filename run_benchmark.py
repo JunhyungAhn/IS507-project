@@ -106,7 +106,7 @@ def sample_bdscm(dx: int, overlap: float, mode: str, n_train: int, n_test: int, 
         task_seed=seed,
         covariates=CovariateOptions(mechanism="parametric"),
         treatment=TreatmentOptions(propensity_margin_range=(overlap, overlap)),
-        outcome=OutcomeOptions(family="gaussian", mode=mode),
+        outcome=OutcomeOptions(family="gaussian", mode=mode, separate_effect_scale_range=(1.0, 1.0)),
     )
     for attempt in range(50):
         ep = task.sample_episode(n=n_train + n_test, n_context=n_train, data_seed=1000 + seed * 100 + attempt)

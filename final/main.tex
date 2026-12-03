@@ -1,0 +1,217 @@
+\documentclass[aspectratio=169]{beamer}
+\geometry{paperwidth=28cm,paperheight=15.75cm}
+\usepackage{amsmath,amssymb,booktabs,lmodern,array}
+\usepackage{mymacro}
+\renewcommand{\familydefault}{\sfdefault}
+\usefonttheme{professionalfonts}
+\definecolor{ink}{HTML}{17324D}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=ink}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=1.2cm,text margin right=1.2cm}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\setbeamerfont{normal text}{size=\fontsize{24}{30}\selectfont}
+\setbeamerfont{frametitle}{size=\fontsize{34}{40}\selectfont,series=\bfseries}
+\setbeamerfont{title}{size=\fontsize{34}{40}\selectfont,series=\bfseries}
+\setbeamerfont{subtitle}{size=\fontsize{20}{25}\selectfont}
+\setbeamerfont{author}{size=\fontsize{20}{25}\selectfont}
+\setbeamerfont{date}{size=\fontsize{20}{25}\selectfont}
+\setbeamerfont{itemize/enumerate body}{size=\fontsize{24}{30}\selectfont}
+\setbeamertemplate{frametitle}{\vspace{0.35cm}\nointerlineskip
+  \begin{beamercolorbox}[wd=\textwidth,sep=0pt]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle\par
+  \end{beamercolorbox}\vspace{0.15cm}}
+\setbeamertemplate{footline}{\hfill\fontsize{10}{12}\selectfont
+  Team 17\quad\insertframenumber/\inserttotalframenumber\hspace{1.2cm}\vspace{0.3cm}}
+\AtBeginDocument{\fontsize{24}{30}\selectfont}
+\newcommand{\source}[1]{\vfill{\fontsize{10}{12}\selectfont Source: #1\par}}
+\newcommand{\annotation}[1]{\par\vspace{0.15cm}{\fontsize{20}{25}\selectfont #1\par}}
+
+% ------------------------------------------------------------------
+% Added for the figure slides (Motivation / Goal / Plan)
+% ------------------------------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,positioning,calc}
+\usepackage{twemojis}      % emoji as images; works with pdflatex and xelatex
+\usepackage{adjustbox}
+
+\definecolor{trt}{HTML}{1F77B4}   % treated   (blue)
+\definecolor{utr}{HTML}{D62728}   % untreated (red)
+\definecolor{ctl}{HTML}{6B7B8C}   % muted text
+\definecolor{acc}{HTML}{2A9D3F}   % covariates
+
+\newcommand{\emo}[2][1]{\scalebox{#1}{\twemoji{#2}}}
+\newcommand{\person}{\raisebox{-0.12em}{\twemoji[height=0.95em]{bust in silhouette}}}
+\newcommand{\question}[1]{{\fontsize{24}{28}\selectfont\itshape #1\par}\vspace{0.25cm}}
+% scale a TikZ figure to the slide
+\newenvironment{slidefig}[1][0.80]
+  {\adjustbox{width=\textwidth, max totalheight=#1\textheight, center}\bgroup}
+  {\egroup}
+
+
+\title{Which Learner Should We Use to Estimate Heterogeneous Treatment Effects?}
+\subtitle{IS 507 Final Presentation}
+\author{Team 17: Junhyung Ahn and Heejoon Koo \\ School of Information Sciences}
+\date{December 3, 2026}
+
+\begin{document}
+
+\newcommand{\takeaway}[1]{\par\vspace{0.2cm}{\fontsize{20}{25}\selectfont #1\par}}
+
+\begin{frame}[plain]
+  \maketitle
+\end{frame}
+
+\begin{frame}{Recap: Goal}
+\vspace{0.2cm}
+\textbf{Estimate causal effect}\quad $\textcolor{black}{\tau(X)}$
+
+\vspace{0.2cm}
+$\displaystyle =\ \mathbb{E}\Big[\,
+  \text{\bfseries\color{trt}Treated outcome}
+  \;-\;\text{\bfseries\color{utr}Untreated outcome}
+  \ \Big|\ X\,\Big]$
+\hfill\person\;=\;$X$
+
+\vfill
+\begin{slidefig}[0.62]
+\begin{tikzpicture}[
+    colh/.style={font=\large\bfseries, anchor=base},
+    note/.style={font=\normalsize\itshape, ctl, align=center},
+    flow/.style={-{Stealth[length=2.8mm]}, line width=1.3pt},
+  ]
+
+  % ---------------- column headers ----------------
+  \def\y{-0.05}
+  \node[colh] at (-4.95,1.35) {Input};
+  \node[colh] at (-1.65,1.35) {Learner};
+  \node[colh] at (0.85,1.35)  {Output};
+  \node[colh] at (5.6,1.35)   {Ground truth};
+
+  % ---------------- input : [ X, A, Y ] ----------------
+  \node[font=\Large] (p) at (-6.1,\y) {$X$};
+  \node[font=\Large] (a)  at (-4.95,\y) {$A$};
+  \node[font=\Large] (yy) at (-3.8,\y)  {$Y$};
+  \node[note, anchor=north, align=left, text width=3.6cm] at (-4.95,\y-0.7)
+    {$X$: age, gender, \dots\\$A$: treated or not\\$Y$: observed outcome};
+  \draw[line width=1pt] (-6.6,\y+0.55) -- (-6.7,\y+0.55) -- (-6.7,\y-0.55) -- (-6.6,\y-0.55);
+  \draw[line width=1pt] (-3.3,\y+0.55) -- (-3.2,\y+0.55) -- (-3.2,\y-0.55) -- (-3.3,\y-0.55);
+
+  % ---------------- learner ----------------
+  \draw[flow] (-3.05,\y) -- (-2.5,\y);
+  \filldraw[draw=ink, fill=ink!6, line width=1pt]
+    (-2.4,\y+0.7) -- (-0.9,\y+0.35) -- (-0.9,\y-0.35) -- (-2.4,\y-0.7) -- cycle;
+  \node[font=\Large] at (-1.65,\y) {$\theta$};
+
+  % ---------------- output ----------------
+  \draw[flow] (-0.8,\y) -- (-0.25,\y);
+  \node[draw=trt, line width=1.2pt, rounded corners=5pt, minimum width=1.9cm,
+        minimum height=1.1cm, font=\Large] (out) at (0.85,\y) {$\hat\tau(X)$};
+  \node[note, anchor=north] at (0.85,\y-0.7) {estimated\\effect};
+
+  % ---------------- ground truth + comparison ----------------
+  \node[draw=ink, dashed, line width=1.2pt, rounded corners=5pt, minimum width=1.9cm,
+        minimum height=1.1cm, font=\Large] (gt) at (5.6,\y) {$\tau(X)$};
+  \node[note, anchor=north] at (5.6,\y-0.7) {true effect, known\\only in simulated data};
+
+  \draw[{Stealth[length=2.6mm]}-{Stealth[length=2.6mm]}, line width=1.2pt]
+        ($(out.east)+(0.15,0)$) -- ($(gt.west)+(-0.15,0)$);
+  \node[font=\large\bfseries, anchor=south] at (3.225,\y+0.1) {RMSE};
+\end{tikzpicture}
+\end{slidefig}
+\vfill
+\end{frame}
+
+
+\begin{frame}{Recap: Learners and Question}
+\vspace{0.3cm}
+\begin{center}
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{@{}l l l@{}}
+    \toprule
+    & \textbf{Learner} & \textbf{How it estimates $\tau(X)$} \\
+    \midrule
+    Plug-in  & S, T   & $\hat\tau(X)=\textcolor{trt}{\hat\mu_1(X)}-\textcolor{utr}{\hat\mu_0(X)}$ \\
+    Two-step & PW, DR & regress a pseudo-outcome on $X$ \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\textbf{Paper}: no single best learner. DR is best in theory (large $n$), not always in practice.
+
+\vspace{0.5cm}
+\textbf{Our question}: how do \textbf{sample size} and \textbf{outcome shape} change which learner works best?
+\end{frame}
+
+
+\begin{frame}{Experimental Setup}
+\vspace{0.2cm}
+\begin{center}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}
+      >{\raggedright\arraybackslash}p{0.22\textwidth}
+      >{\raggedright\arraybackslash}p{0.74\textwidth}@{}}
+    \toprule
+    Data          & Simulated: 25 covariates $X$, $A\in\{0,1\}$, continuous $Y$; true $\tau(X)$ known \\
+    Overlap       & $P(A=1\mid X)\in[0.05,\,0.95]$ \\
+    \textbf{Outcome shape} & \textbf{joint}: one model for $(A,X)$ \quad \textbf{separate}: $\textcolor{utr}{\mu_0}$, $\textcolor{trt}{\mu_1}$ different functions \quad \textbf{null}: $\tau=0$ \\
+    \textbf{Sample size} & Train $n$: 32, 128, 512, 2048 \quad Test: 500 \\
+    Learners      & S, T, PW, DR \quad (XGBoost, 2-fold cross-fitting) \\
+    Metric        & CATE RMSE, mean $\pm$ SE over 10 seeds \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+\end{frame}
+
+
+\begin{frame}{Result 1: Outcome Shape}
+\begin{center}
+  \includegraphics[height=0.62\textheight]{figs/r3_shape.pdf}
+\end{center}
+\takeaway{\begin{itemize}
+  \item joint, null: S is best. Shared structure or no effect favors one model.
+  \item separate: T is best and DR is close. S falls behind.
+\end{itemize}}
+\end{frame}
+
+
+\begin{frame}{Result 2: Sample Size}
+\begin{center}
+  \includegraphics[height=0.62\textheight]{figs/r2_samplesize.pdf}
+\end{center}
+\takeaway{\begin{itemize}
+  \item Small $n$: DR and PW are unstable, far worse than S and T.
+  \item Large $n$: T is best, and DR overtakes S (0.91 vs.\ 1.03 at $n=2048$).
+\end{itemize}}
+\end{frame}
+
+
+\begin{frame}{Conclusion}
+\vspace{0.3cm}
+\begin{itemize}
+  \setlength{\itemsep}{0.45cm}
+  \item \textbf{No single best learner}: the winner depends on the outcome shape.
+  \item \textbf{Shared or no effect}: S. \quad \textbf{Different $\mu_0$, $\mu_1$}: T.
+  \item \textbf{DR} needs a large $n$; it is unstable at small $n$. PW is worst.
+  \item \textbf{Real-data check} (IHDP, $n=672$): T 1.91, DR 2.52, PW 14.08.
+  \item \textbf{Limitation}: one overlap level, untuned XGBoost.
+\end{itemize}
+
+\vfill
+{\fontsize{14}{17}\selectfont Code: \url{https://github.com/JunhyungAhn/IS507-project}\par}
+\end{frame}
+
+
+\begin{frame}{References}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.2cm}
+    \fontsize{20}{24}\selectfont
+    \item Curth, A., and van der Schaar, M. (2021). \emph{Nonparametric Estimation of Heterogeneous Treatment Effects: From Theory to Learning Algorithms.} AISTATS, PMLR 130, 1810--1818.
+    \item K\"unzel, S. R., Sekhon, J. S., Bickel, P. J., and Yu, B. (2019). \emph{Metalearners for Estimating Heterogeneous Treatment Effects Using Machine Learning.} PNAS, 116(10), 4156--4165.
+    \item Kennedy, E. H. (2023). \emph{Towards Optimal Doubly Robust Estimation of Heterogeneous Causal Effects.} Electronic Journal of Statistics, 17(2), 3008--3049.
+  \end{enumerate}
+\end{frame}
+
+\end{document}
