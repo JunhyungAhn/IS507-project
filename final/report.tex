@@ -1,0 +1,162 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,caption,subcaption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}
+
+\title{Which Learner Should We Use to Estimate\\Heterogeneous Treatment Effects?}
+\author{Team 17: Junhyung Ahn and Heejoon Koo\\IS 507, Fall 2026}
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Code:} \url{https://github.com/JunhyungAhn/IS507-project}
+
+\section{Motivation and Setting}
+
+A regression model predicts the outcome a person will have. A treatment decision needs a different quantity: how much the outcome would change if the same person were treated rather than not treated. For each person we observe only one of these two outcomes, so the individual effect is never labeled in the data. Estimating how the effect varies across people helps identify who is likely to benefit from an intervention.
+
+\paragraph{Target.} Let $X$ be the pre-treatment features, $A\in\{0,1\}$ the treatment, and $Y$ the observed outcome. Let $\mu_a(x)=\mathbb{E}[Y\mid X=x, A=a]$ be the mean outcome under treatment arm $a$. The target is the conditional average treatment effect (CATE),
+\[
+\tau(x)=\mathbb{E}[Y(1)-Y(0)\mid X=x]=\mu_1(x)-\mu_0(x),
+\]
+where the second equality holds under consistency, unconfoundedness, and overlap. Our simulations satisfy these three assumptions by construction.
+
+\paragraph{Question.} Curth and van der Schaar (2021) show that no CATE learner is best in every setting. We ask a narrower question: \emph{how do the shape of the outcome functions $\mu_0,\mu_1$ and the training sample size change which learner has the lowest CATE error?}
+
+\paragraph{Data.} Real data never reveal $\tau(x)$, so we use simulated data, where the true $\tau(x)$ is known for every test point. Each dataset has 25 continuous covariates, a binary treatment, and a continuous outcome. Data are generated with the back-door structural causal model \texttt{BDSCM} of the \texttt{causalscience} package (version 0.1.0a22). The propensity score $P(A=1\mid X)$ is kept in $[0.05,0.95]$. We vary two factors:
+\begin{itemize}
+  \item \textbf{Outcome shape.} \emph{joint}: one random neural network takes $(A,X)$ as input, so $\mu_0$ and $\mu_1$ share most of their structure. \emph{separate}: $\mu_0$ and $\mu_1$ are two independent random neural networks, so the effect varies strongly across people. \emph{null}: $\mu_0=\mu_1$, so $\tau(x)=0$.
+  \item \textbf{Training sample size} $n\in\{32,128,512,2048\}$, with an independent test set of 500 units.
+\end{itemize}
+Each of the 12 cells is repeated with 10 seeds; each seed draws a new data-generating process. As a check on semi-synthetic data, we also use the 10 standard realizations of IHDP (Hill, 2011; 747 units, 25 covariates), with a stratified 90/10 train/test split ($n=672$). Appendix~A gives the simulation details.
+
+\section{Methods and Evaluation}
+
+\paragraph{Learners.} We compare four learners. The two plug-in learners estimate $\mu_0$ and $\mu_1$ and subtract them. The two two-step learners first estimate nuisance functions, build a pseudo-outcome, and then regress it on $X$.
+\begin{itemize}
+  \item \textbf{S-learner} (K\"unzel et al., 2019): one model $f(x,a)$ fit on all units; $\hat\tau(x)=f(x,1)-f(x,0)$.
+  \item \textbf{T-learner} (baseline): one model per arm; $\hat\tau(x)=\hat\mu_1(x)-\hat\mu_0(x)$.
+  \item \textbf{PW-learner}: regress the inverse-propensity-weighted pseudo-outcome $\frac{A}{\hat e(X)}Y-\frac{1-A}{1-\hat e(X)}Y$ on $X$, where $\hat e(x)$ estimates $P(A=1\mid X=x)$.
+  \item \textbf{DR-learner}: regress the doubly robust pseudo-outcome
+  \[
+  \hat\mu_1(X)-\hat\mu_0(X)+\frac{A}{\hat e(X)}\bigl(Y-\hat\mu_1(X)\bigr)-\frac{1-A}{1-\hat e(X)}\bigl(Y-\hat\mu_0(X)\bigr)
+  \]
+  on $X$ (Kennedy, 2023).
+\end{itemize}
+
+\paragraph{Fair comparison.} All learners use the same base model, XGBoost with identical hyperparameters (50 trees, depth 3, learning rate 0.1, $L_2$ penalty 1); no learner is tuned. Within a seed, all learners see the same training and test units. PW and DR use the same nuisance estimates $\hat e,\hat\mu_0,\hat\mu_1$, obtained by stratified 2-fold cross-fitting, so each pseudo-outcome uses nuisance models that did not see that unit. $\hat e$ is clipped to $[0.05,0.95]$.
+
+\paragraph{Metric.} The primary metric is the CATE root mean squared error on the 500 test units,
+\[
+\mathrm{RMSE}_{\mathrm{CATE}}=\Bigl(\tfrac{1}{500}\textstyle\sum_{j=1}^{500}\bigl(\hat\tau(X_j)-\tau(X_j)\bigr)^2\Bigr)^{1/2}.
+\]
+We report the mean and standard error (SE) over the 10 seeds. Lower is better.
+
+\section{Results}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figs/r3_shape.pdf}
+    \caption{Outcome shape, $n=2048$.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.49\textwidth}
+    \includegraphics[width=\linewidth]{figs/r2_samplesize.pdf}
+    \caption{Sample size, separate shape (log scale).}
+  \end{subfigure}
+  \caption{CATE RMSE (mean $\pm$ SE over 10 seeds). \textbf{(a)} The best learner changes with the outcome shape: S wins when $\mu_0$ and $\mu_1$ share structure or the effect is zero; T wins when they differ. \textbf{(b)} DR and PW are unstable at small $n$; at $n=2048$, T is best and DR overtakes S.}
+  \label{fig:main}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{CATE RMSE, mean (SE) over 10 seeds. Bold marks the lowest mean in each row.}
+\label{tab:main}
+\begin{tabular}{llcccc}
+\toprule
+Shape & $n$ & S & T & PW & DR \\
+\midrule
+joint    & 512  & \textbf{0.56} (0.15) & 0.73 (0.14) & 2.84 (0.64) & 1.51 (0.31) \\
+joint    & 2048 & \textbf{0.41} (0.09) & 0.52 (0.08) & 1.18 (0.27) & 0.56 (0.10) \\
+separate & 512  & 1.15 (0.07) & \textbf{1.08} (0.10) & 2.38 (0.27) & 1.58 (0.21) \\
+separate & 2048 & 1.03 (0.05) & \textbf{0.86} (0.06) & 1.23 (0.11) & 0.91 (0.08) \\
+null     & 512  & \textbf{0.03} (0.03) & 0.70 (0.15) & 2.73 (1.11) & 2.32 (1.10) \\
+null     & 2048 & \textbf{0.01} (0.01) & 0.44 (0.09) & 0.86 (0.19) & 0.63 (0.27) \\
+\midrule
+IHDP     & 672  & 2.56 (1.48) & \textbf{1.91} (1.02) & 14.08 (4.62) & 2.52 (0.95) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Outcome shape decides the winner.} Figure~\ref{fig:main}(a) and Table~\ref{tab:main} show that the ranking of learners depends on the outcome shape. In the joint and null shapes, the S-learner has the lowest error (0.41 and 0.01 at $n=2048$), about 20\% and 98\% below the T-learner. In the separate shape, the T-learner is best (0.86), the DR-learner is close (0.91), and the S-learner is 20\% worse than T (1.03). The S-learner fits one model in which $A$ is one input among 26, so it tends to predict similar effects for everyone. This helps when the true effect is nearly constant and hurts when $\mu_0$ and $\mu_1$ are different functions.
+
+\paragraph{Sample size decides whether DR pays off.} Figure~\ref{fig:main}(b) shows the separate shape across $n$. At $n\le 128$, DR and PW have errors 2 to 6 times larger than the plug-in learners, with large SEs; the inverse weights $1/\hat e$ reach 20 and make the pseudo-outcomes noisy. As $n$ grows, DR improves fastest: its error drops from 5.55 at $n=128$ to 0.91 at $n=2048$, and it passes the S-learner. The S-learner improves slowly (1.44 to 1.03) because it under-represents the variation of the effect. The same pattern holds in the joint shape (Appendix~B): DR reaches the T-learner only at $n=2048$ (0.56 vs.\ 0.52).
+
+\paragraph{IHDP check.} On IHDP, the T-learner has the lowest error (1.91), DR and S are similar (2.52 and 2.56), and PW is far worse (14.08). The SEs are large because only 75 test units and 10 realizations are available.
+
+\section{Interpretation and Recommendation}
+
+\paragraph{What the evidence supports.} No learner is best in every setting. In our simulations, the choice between S and T follows the similarity of $\mu_0$ and $\mu_1$: shared structure or no effect favors S, and different functions favor T. DR is competitive only with large samples, and PW is the least accurate learner in all but one cell.
+
+\paragraph{What remains uncertain.} We studied one overlap level, one base model without tuning, and outcome shapes produced by one simulator. Weaker overlap would likely hurt PW and DR more; tuned or more flexible base models could change the gaps between learners. Differences smaller than about two SEs, such as S vs.\ T in the separate shape at $n\le 128$, are not reliable.
+
+\paragraph{When not to use these results.} The results assume no unmeasured confounding and adequate overlap, and they are measured against a known $\tau(x)$. They do not justify a treatment decision on real data, where these assumptions cannot be checked and the true effect is unknown.
+
+\paragraph{Recommendation.} With small samples (a few hundred units or fewer), use a plug-in learner: the T-learner if domain knowledge suggests that treated and untreated outcomes follow different mechanisms, and the S-learner if the effect is expected to be small or homogeneous. Use the DR-learner only with large samples (thousands of units) and good overlap. Avoid the PW-learner. This recommendation follows from the consistent ranking across 10 seeds in each cell and from its agreement with the IHDP check.
+
+\section*{References}
+\small
+\begin{enumerate}\setlength{\itemsep}{0pt}
+  \item Curth, A., and van der Schaar, M. (2021). Nonparametric estimation of heterogeneous treatment effects: From theory to learning algorithms. \emph{AISTATS}, PMLR 130, 1810--1818.
+  \item Kennedy, E. H. (2023). Towards optimal doubly robust estimation of heterogeneous causal effects. \emph{Electronic Journal of Statistics}, 17(2), 3008--3049.
+  \item K\"unzel, S. R., Sekhon, J. S., Bickel, P. J., and Yu, B. (2019). Metalearners for estimating heterogeneous treatment effects using machine learning. \emph{PNAS}, 116(10), 4156--4165.
+  \item Hill, J. L. (2011). Bayesian nonparametric modeling for causal inference. \emph{Journal of Computational and Graphical Statistics}, 20(1), 217--240.
+\end{enumerate}
+\normalsize
+
+\clearpage
+\appendix
+\section*{Appendix A: Simulation and Implementation Details}
+
+\begin{itemize}
+  \item \textbf{Covariates.} 25 continuous covariates from a Gaussian copula; each marginal is drawn from normal, uniform, beta, Laplace, or Student-$t$. All covariates are confounders.
+  \item \textbf{Treatment.} For each seed, the propensity model is drawn uniformly from logistic, depth-3 decision tree, tanh neural network, or independent assignment ($p=0.5$). The propensity is mapped into $[0.05,0.95]$.
+  \item \textbf{Outcome.} Gaussian family with one-hidden-layer random networks (16 units). Noise standard deviation is drawn log-uniformly from $[0.1,3.0]$; the noise family is normal, Laplace, Student-$t$, or skew-normal; half of the processes are heteroscedastic. In the separate shape, $\mu_1$ is an independent network from $\mu_0$ (effect scale fixed at 1).
+  \item \textbf{Sampling.} Training and test units are disjoint. Each training set has at least two units per arm, so that 2-fold cross-fitting is defined.
+  \item \textbf{IHDP.} Realizations 1--10 from the CEVAE repository (6 continuous and 19 binary covariates). Errors are computed against the noiseless $\mu_0,\mu_1$ provided with each realization.
+  \item \textbf{Software.} Python, \texttt{xgboost}, \texttt{scikit-learn}, \texttt{causalscience} 0.1.0a22. The full grid runs in a few minutes on a laptop.
+\end{itemize}
+
+\section*{Appendix B: Full Results}
+
+\begin{table}[h]
+\centering\small
+\caption{CATE RMSE, mean (SE) over 10 seeds, for every cell of the simulation grid.}
+\begin{tabular}{llcccc}
+\toprule
+Shape & $n$ & S & T & PW & DR \\
+\midrule
+joint    & 32   & 1.04 (0.34) & 1.50 (0.32) & 5.45 (2.30) & 3.64 (0.98) \\
+joint    & 128  & 0.74 (0.21) & 1.02 (0.19) & 6.32 (2.41) & 4.27 (1.11) \\
+joint    & 512  & 0.56 (0.15) & 0.73 (0.14) & 2.84 (0.64) & 1.51 (0.31) \\
+joint    & 2048 & 0.41 (0.09) & 0.52 (0.08) & 1.18 (0.27) & 0.56 (0.10) \\
+\midrule
+separate & 32   & 1.74 (0.17) & 1.96 (0.24) & 4.73 (0.76) & 3.86 (0.86) \\
+separate & 128  & 1.44 (0.14) & 1.39 (0.13) & 8.65 (2.09) & 5.55 (1.59) \\
+separate & 512  & 1.15 (0.07) & 1.08 (0.10) & 2.38 (0.27) & 1.58 (0.21) \\
+separate & 2048 & 1.03 (0.05) & 0.86 (0.06) & 1.23 (0.11) & 0.91 (0.08) \\
+\midrule
+null     & 32   & 0.00 (0.00) & 1.36 (0.27) & 3.19 (0.44) & 3.59 (0.80) \\
+null     & 128  & 0.04 (0.01) & 1.09 (0.28) & 4.75 (0.56) & 4.66 (0.93) \\
+null     & 512  & 0.03 (0.03) & 0.70 (0.15) & 2.73 (1.11) & 2.32 (1.10) \\
+null     & 2048 & 0.01 (0.01) & 0.44 (0.09) & 0.86 (0.19) & 0.63 (0.27) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
