@@ -55,3 +55,17 @@ ax.legend(ncol=4, frameon=False, loc="upper left")
 ax.set_ylim(0, 1.9)
 save(fig, "r3_shape.pdf")
 print(g.loc[(slice(None), 2048), :].round(2).unstack("learner")["mean"][LEARNERS])
+
+# R4: IHDP (real covariates, n=672)
+ih = pd.read_csv(HERE / "raw.csv", keep_default_na=False)
+ih = ih[ih["dataset"] == "ihdp"].astype({"rmse_cate": float}).groupby("learner")["rmse_cate"].agg(["mean", "sem"]).loc[LEARNERS]
+fig, ax = plt.subplots(figsize=(9, 4.6))
+ax.bar(LEARNERS, ih["mean"], 0.6, yerr=ih["sem"], capsize=4, color=[COLORS[l] for l in LEARNERS])
+for k, v in enumerate(ih["mean"]):
+    ax.text(k + 0.33, v, f"{v:.2f}", ha="left", va="bottom", fontsize=16)
+ax.set_yscale("log")
+ax.set_yticks([1, 2, 5, 10, 20], ["1", "2", "5", "10", "20"])
+ax.minorticks_off()
+ax.set_ylabel("CATE RMSE (log)")
+save(fig, "r4_ihdp.pdf")
+print(ih.round(2))

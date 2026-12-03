@@ -192,6 +192,17 @@ $\displaystyle =\ \mathbb{E}\Big[\,
 \end{frame}
 
 
+\begin{frame}{Result 3: IHDP \quad{\fontsize{24}{28}\selectfont\mdseries(real covariates, $n=672$)}}
+\begin{center}
+  \includegraphics[height=0.62\textheight]{figs/r4_ihdp.pdf}
+\end{center}
+\takeaway{\begin{itemize}
+  \item 747 real infants; outcomes simulated, so $\tau(X)$ is known.
+  \item T is best; DR and S are close. PW fails (14.08).
+\end{itemize}}
+\end{frame}
+
+
 \begin{frame}{Conclusion}
 \vspace{0.3cm}
 \begin{itemize}
@@ -199,7 +210,7 @@ $\displaystyle =\ \mathbb{E}\Big[\,
   \item \textbf{No single best learner}: the winner depends on effect heterogeneity.
   \item \textbf{No or small heterogeneity}: S. \quad \textbf{Large}: T.
   \item \textbf{DR} needs a large $n$; it is unstable at small $n$. PW is usually worst.
-  \item \textbf{Real-data check} (IHDP, $n=672$): T 1.91, DR 2.52, PW 14.08.
+  \item \textbf{IHDP} (real covariates): T is best, PW fails.
   \item \textbf{Limitation}: one overlap level, untuned XGBoost.
 \end{itemize}
 
