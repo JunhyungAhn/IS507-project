@@ -157,9 +157,9 @@ $\displaystyle =\ \mathbb{E}\Big[\,
     Overlap       & $P(A=1\mid X)\in[0.05,\,0.95]$ \\
     \textbf{Effect heterogeneity} & How much $\tau(X)$ varies across people \newline
       \begin{tabular}{@{}>{\textbullet\ }l@{\hspace{0.3cm}}l@{}}
-        \textbf{joint}    & small: $\mu_1$, $\mu_0$ share one model of $(A,X)$ \\
-        \textbf{separate} & large: $\mu_1$, $\mu_0$ are different functions \\
-        \textbf{null}     & none: $\mu_1=\mu_0$, so $\tau(X)=0$ \\
+        \textbf{Small}     & $\mu_1$, $\mu_0$ from one network $f(A,X)$ \\
+        \textbf{Large}     & $\mu_1$, $\mu_0$ from two unrelated networks \\
+        \textbf{No effect} & $\mu_1=\mu_0$, so $\tau(X)=0$ \\
       \end{tabular} \\
     \textbf{Sample size} & Train $n$: 32, 128, 512, 2048 \quad Test: 500 \\
     Learners      & S, T, PW, DR \quad (XGBoost, 2-fold cross-fitting) \\
@@ -175,8 +175,8 @@ $\displaystyle =\ \mathbb{E}\Big[\,
   \includegraphics[height=0.62\textheight]{figs/r3_shape.pdf}
 \end{center}
 \takeaway{\begin{itemize}
-  \item Small or none (joint, null): S is best.
-  \item Large (separate): T is best, DR is close, S falls behind.
+  \item Small or no effect: S is best.
+  \item Large: T is best, DR is close, S falls behind.
 \end{itemize}}
 \end{frame}
 

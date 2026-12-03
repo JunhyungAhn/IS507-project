@@ -49,7 +49,7 @@ for k, l in enumerate(LEARNERS):
     e = [g.loc[(md, 2048, l), "sem"] for md in modes]
     ax.bar(x + (k - 1.5) * w, m, w, yerr=e, capsize=4, color=COLORS[l], label=l)
 ax.text(2 - 1.5 * w, 0.05, "≈0", ha="center", fontsize=15)
-ax.set_xticks(x, ["joint\n(small)", "separate\n(large)", "null\n(none)"])
+ax.set_xticks(x, ["Small", "Large", "No effect"])
 ax.set_ylabel("CATE RMSE")
 ax.legend(ncol=4, frameon=False, loc="upper left")
 ax.set_ylim(0, 1.9)
