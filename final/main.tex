@@ -142,7 +142,7 @@ $\displaystyle =\ \mathbb{E}\Big[\,
 \textbf{Paper}: no single best learner. DR is best in theory (large $n$), not always in practice.
 
 \vspace{0.5cm}
-\textbf{Our question}: how do \textbf{sample size} and \textbf{effect heterogeneity} change which learner works best?
+\textbf{Our question}: how do \textbf{sample size} and \textbf{response surface} change which learner works best?
 \end{frame}
 
 
@@ -155,11 +155,11 @@ $\displaystyle =\ \mathbb{E}\Big[\,
     \toprule
     Data          & Simulated: 25 covariates $X$, binary $A$, known $\tau(X)$ \\
     Overlap       & $P(A=1\mid X)\in[0.05,\,0.95]$ \\
-    \textbf{Effect heterogeneity} & How much $\tau(X)$ varies across people \newline
+    \textbf{Response surface} & How \textcolor{trt}{$\mu_1(X)$} and \textcolor{utr}{$\mu_0(X)$} relate \newline
       \begin{tabular}{@{}>{\textbullet\ }l@{\hspace{0.3cm}}l@{}}
-        \textbf{No effect} & $\mu_1=\mu_0$, so $\tau(X)=0$ \\
-        \textbf{Small}     & $\mu_1$, $\mu_0$ from one network $f(A,X)$ \\
-        \textbf{Large}     & $\mu_1$, $\mu_0$ from two unrelated networks \\
+        \textbf{Identical} & $\mu_1=\mu_0$, so $\tau(X)=0$ \\
+        \textbf{Shared}    & $\mu_1$, $\mu_0$ from one network $f(A,X)$ \\
+        \textbf{Distinct}  & $\mu_1$, $\mu_0$ from two unrelated networks \\
       \end{tabular} \\
     \textbf{Sample size} & Train $n$: 128, 512, 2048, 8192 \quad Test: 500 \\
     Learners      & S, T, PW, DR \quad (XGBoost, 2-fold cross-fitting) \\
@@ -170,18 +170,18 @@ $\displaystyle =\ \mathbb{E}\Big[\,
 \end{frame}
 
 
-\begin{frame}{Result 1: Effect Heterogeneity \quad{\fontsize{24}{28}\selectfont\mdseries($n=2048$)}}
+\begin{frame}{Result 1: Response Surface \quad{\fontsize{24}{28}\selectfont\mdseries($n=2048$)}}
 \begin{center}
   \includegraphics[height=0.62\textheight]{figs/r3_shape.pdf}
 \end{center}
 \takeaway{\begin{itemize}
-  \item No effect or small: S is best.
-  \item Large: T is best, DR is close, S falls behind.
+  \item Identical or shared: S is best.
+  \item Distinct: T is best, DR is close, S falls behind.
 \end{itemize}}
 \end{frame}
 
 
-\begin{frame}{Result 2: Sample Size \quad{\fontsize{24}{28}\selectfont\mdseries(Large heterogeneity)}}
+\begin{frame}{Result 2: Sample Size \quad{\fontsize{24}{28}\selectfont\mdseries(Distinct)}}
 \begin{center}
   \includegraphics[height=0.62\textheight]{figs/r2_samplesize.pdf}
 \end{center}
@@ -197,7 +197,7 @@ $\displaystyle =\ \mathbb{E}\Big[\,
   \includegraphics[height=0.62\textheight]{figs/r4_ihdp.pdf}
 \end{center}
 \takeaway{\begin{itemize}
-  \item 747 real infants; outcomes simulated, so $\tau(X)$ is known.
+  \item Simulated outcomes: $\mu_0$ exponential, $\mu_1$ linear (distinct).
   \item T is best; DR and S are close. PW fails (14.08).
 \end{itemize}}
 \end{frame}
@@ -207,8 +207,8 @@ $\displaystyle =\ \mathbb{E}\Big[\,
 \vspace{0.3cm}
 \begin{itemize}
   \setlength{\itemsep}{0.45cm}
-  \item \textbf{No single best learner}: the winner depends on effect heterogeneity.
-  \item \textbf{No or small heterogeneity}: S. \quad \textbf{Large}: T.
+  \item No single learner uniformly dominates across all settings.
+  \item \textbf{Identical or shared}: S. \quad \textbf{Distinct}: T.
   \item \textbf{DR} needs a large $n$; it is unstable at small $n$. PW is usually worst.
   \item \textbf{IHDP} (real covariates): T is best, PW fails.
   \item \textbf{Limitation}: one overlap level, no hyperparameter tuning.
