@@ -172,33 +172,33 @@ $\displaystyle =\ \mathbb{E}\Big[\,
 
 \begin{frame}{Result 1: Response Surface \quad{\fontsize{24}{28}\selectfont\mdseries($n=2048$)}}
 \begin{center}
-  \includegraphics[height=0.62\textheight]{figs/r3_shape.pdf}
+  \includegraphics[height=0.54\textheight]{figs/r3_shape.pdf}
 \end{center}
 \takeaway{\begin{itemize}
-  \item Identical or shared: S is best.
-  \item Distinct: T is best, DR is close, S falls behind.
+  \item Identical or shared: S is best. One model on all data keeps effects similar, as the truth is.
+  \item Distinct: T is best, DR is close. Two models capture different $\mu_1$, $\mu_0$; S smooths the gap away.
 \end{itemize}}
 \end{frame}
 
 
 \begin{frame}{Result 2: Sample Size \quad{\fontsize{24}{28}\selectfont\mdseries(Distinct)}}
 \begin{center}
-  \includegraphics[height=0.62\textheight]{figs/r2_samplesize.pdf}
+  \includegraphics[height=0.54\textheight]{figs/r2_samplesize.pdf}
 \end{center}
 \takeaway{\begin{itemize}
-  \item Small $n$: DR and PW are unstable, far worse than S and T.
-  \item Large $n$: DR catches T (0.80 at $n=8192$). S stops improving.
+  \item Small $n$: DR, PW unstable. Inverse weights (up to 20) make pseudo-outcomes noisy.
+  \item Large $n$: DR catches T (0.80 at $n=8192$). S stays near 1.0: its bias does not shrink with $n$.
 \end{itemize}}
 \end{frame}
 
 
 \begin{frame}{Result 3: IHDP \quad{\fontsize{24}{28}\selectfont\mdseries(real covariates, $n=672$)}}
 \begin{center}
-  \includegraphics[height=0.62\textheight]{figs/r4_ihdp.pdf}
+  \includegraphics[height=0.54\textheight]{figs/r4_ihdp.pdf}
 \end{center}
 \takeaway{\begin{itemize}
-  \item Simulated outcomes: $\mu_0$ exponential, $\mu_1$ linear (distinct).
-  \item T is best; DR and S are close. PW fails (14.08).
+  \item Hill (2011): $\mu_0$ exponential, $\mu_1$ linear, so the effect varies by person (distinct).
+  \item T is best, as in our distinct setting. PW fails (14.08) with weak overlap.
 \end{itemize}}
 \end{frame}
 
