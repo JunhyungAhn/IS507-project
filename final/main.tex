@@ -161,7 +161,7 @@ $\displaystyle =\ \mathbb{E}\Big[\,
         \textbf{Small}     & $\mu_1$, $\mu_0$ from one network $f(A,X)$ \\
         \textbf{Large}     & $\mu_1$, $\mu_0$ from two unrelated networks \\
       \end{tabular} \\
-    \textbf{Sample size} & Train $n$: 32, 128, 512, 2048 \quad Test: 500 \\
+    \textbf{Sample size} & Train $n$: 32, 128, 512, 2048, 8192 \quad Test: 500 \\
     Learners      & S, T, PW, DR \quad (XGBoost, 2-fold cross-fitting) \\
     Metric        & CATE RMSE, mean $\pm$ SE over 10 seeds \\
     \bottomrule
@@ -187,7 +187,7 @@ $\displaystyle =\ \mathbb{E}\Big[\,
 \end{center}
 \takeaway{\begin{itemize}
   \item Small $n$: DR and PW are unstable, far worse than S and T.
-  \item Large $n$: T is best, and DR overtakes S (0.91 vs.\ 1.03 at $n=2048$).
+  \item Large $n$: DR catches T (0.80 at $n=8192$). S stops improving.
 \end{itemize}}
 \end{frame}
 
@@ -198,7 +198,7 @@ $\displaystyle =\ \mathbb{E}\Big[\,
   \setlength{\itemsep}{0.45cm}
   \item \textbf{No single best learner}: the winner depends on effect heterogeneity.
   \item \textbf{No or small heterogeneity}: S. \quad \textbf{Large}: T.
-  \item \textbf{DR} needs a large $n$; it is unstable at small $n$. PW is worst.
+  \item \textbf{DR} needs a large $n$; it is unstable at small $n$. PW is usually worst.
   \item \textbf{Real-data check} (IHDP, $n=672$): T 1.91, DR 2.52, PW 14.08.
   \item \textbf{Limitation}: one overlap level, untuned XGBoost.
 \end{itemize}

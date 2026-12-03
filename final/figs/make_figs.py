@@ -32,7 +32,7 @@ for l in LEARNERS:
     ax.errorbar(s.index, s["mean"], yerr=s["sem"], marker="o", ms=8, lw=2.5, capsize=4, color=COLORS[l], label=l)
 ax.set_xscale("log", base=2)
 ax.set_yscale("log")
-ax.set_xticks([32, 128, 512, 2048], ["32", "128", "512", "2048"])
+ax.set_xticks([32, 128, 512, 2048, 8192], ["32", "128", "512", "2048", "8192"])
 ax.set_yticks([0.5, 1, 2, 5], ["0.5", "1", "2", "5"])
 ax.minorticks_off()
 ax.set_xlabel("Training sample size n")
