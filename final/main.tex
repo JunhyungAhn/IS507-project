@@ -147,16 +147,20 @@ $\displaystyle =\ \mathbb{E}\Big[\,
 
 
 \begin{frame}{Experimental Setup}
-\vspace{0.2cm}
 \begin{center}
-  \renewcommand{\arraystretch}{1.15}
+  \renewcommand{\arraystretch}{1.1}
   \begin{tabular}{@{}
-      >{\raggedright\arraybackslash}p{0.22\textwidth}
-      >{\raggedright\arraybackslash}p{0.74\textwidth}@{}}
+      >{\raggedright\arraybackslash}p{0.25\textwidth}
+      >{\raggedright\arraybackslash}p{0.71\textwidth}@{}}
     \toprule
-    Data          & Simulated: 25 covariates $X$, $A\in\{0,1\}$, continuous $Y$; true $\tau(X)$ known \\
+    Data          & Simulated: 25 covariates $X$, binary $A$, known $\tau(X)$ \\
     Overlap       & $P(A=1\mid X)\in[0.05,\,0.95]$ \\
-    \textbf{Outcome shape} & \textbf{joint}: one model for $(A,X)$ \quad \textbf{separate}: $\textcolor{utr}{\mu_0}$, $\textcolor{trt}{\mu_1}$ different functions \quad \textbf{null}: $\tau=0$ \\
+    \textbf{Outcome shape} & How \textcolor{trt}{treated $\mu_1(X)$} and \textcolor{utr}{untreated $\mu_0(X)$} relate \newline
+      \begin{tabular}{@{}l@{\hspace{0.5cm}}l@{}}
+        \textbf{joint}    & similar: effect varies little across people \\
+        \textbf{separate} & different: effect varies a lot across people \\
+        \textbf{null}     & identical: no effect, $\tau(X)=0$ \\
+      \end{tabular} \\
     \textbf{Sample size} & Train $n$: 32, 128, 512, 2048 \quad Test: 500 \\
     Learners      & S, T, PW, DR \quad (XGBoost, 2-fold cross-fitting) \\
     Metric        & CATE RMSE, mean $\pm$ SE over 10 seeds \\
