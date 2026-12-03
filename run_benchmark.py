@@ -177,7 +177,7 @@ def plot_results(df: pd.DataFrame, out_path: Path) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description="IS507 CATE & CAPO Learner Benchmark (BDSCM + IHDP)")
-    p.add_argument("--n-train", type=int, nargs="+", default=[32, 128, 512, 2048, 8192])
+    p.add_argument("--n-train", type=int, nargs="+", default=[128, 512, 2048, 8192])
     p.add_argument("--n-test", type=int, default=500)
     p.add_argument("--dx", type=int, nargs="+", default=[25])
     p.add_argument("--overlap", type=float, nargs="+", default=[0.05])

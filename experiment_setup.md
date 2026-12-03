@@ -9,7 +9,7 @@
 | | Treatment mechanism | `random` | Per-seed uniform over `logistic`, `decision_tree` (d=3), `neural_network` (tanh), `independent` ($p=0.5$) |
 | | Effect heterogeneity (`mode`) | `joint`, `separate`, `null` | `family="gaussian"`, 1-layer random NN (`hidden=16`): shared $(A,X)$ / two arm NNs (`separate_effect_scale_range=(1,1)`) / $\mu_0=\mu_1$; `--modes` |
 | | Outcome noise | `BDSCM` default | `noise_std ~ LogU(0.1, 3.0)`, random `normal/laplace/student_t/skew_normal`, 50% heteroscedastic |
-| | Sample size ($n_{\text{tr}} / n_{\text{te}}$) | `32, 128, 512, 2048, 8192` / `500` | Disjoint `sample_episode`, $\ge 2$ units/arm guaranteed; `--n-train`, `--n-test` |
+| | Sample size ($n_{\text{tr}} / n_{\text{te}}$) | `128, 512, 2048, 8192` / `500` | Disjoint `sample_episode`, $\ge 2$ units/arm guaranteed; `--n-train`, `--n-test` |
 | | Seeds | `10` (`0..9`) | 1 new SCM (`task_seed=seed`) per seed; `--seeds` ($\ge 1$) |
 | **IHDP** | Dataset & split | IHDP-10 (`d=25`, 747 rows), 90/10 | `AMLab-Amsterdam/CEVAE` (6 cont. + 19 bin.), stratified `n_tr=672 / n_te=75`, 10 reps; `--ihdp {include,only,skip}`, `--ihdp-reps` |
 | **Learners** | Meta-learners | `S`, `T`, `PW`, `DR` | Unified `XGBRegressor` / `XGBClassifier` (`n_estimators=50, max_depth=3, lr=0.1, reg_lambda=1.0`) |

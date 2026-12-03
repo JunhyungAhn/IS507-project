@@ -12,6 +12,6 @@ Compares S-, T-, PW-, and DR-learners (XGBoost, 2-fold cross-fitting) on simulat
 ## Reproduce
 ```bash
 pip install causalscience==0.1.0a22 xgboost scikit-learn pandas matplotlib
-python run_benchmark.py --out-dir final/figs   # 3 settings x 5 sizes x 10 seeds + IHDP (10 reps)
+python run_benchmark.py --out-dir final/figs   # 3 settings x 4 sizes x 10 seeds + IHDP (10 reps)
 python final/figs/make_figs.py                  # r3_shape.pdf, r2_samplesize.pdf
 ```
