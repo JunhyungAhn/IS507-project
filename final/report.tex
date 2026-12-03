@@ -26,11 +26,11 @@ A regression model predicts the outcome a person will have. A treatment decision
 \]
 where the second equality holds under consistency, unconfoundedness, and overlap. Our simulations satisfy these three assumptions by construction.
 
-\paragraph{Question.} Curth and van der Schaar (2021) show that no CATE learner is best in every setting. We ask a narrower question: \emph{how do the shape of the outcome functions $\mu_0,\mu_1$ and the training sample size change which learner has the lowest CATE error?}
+\paragraph{Question.} Curth and van der Schaar (2021) show that no CATE learner is best in every setting. We ask a narrower question: \emph{how do effect heterogeneity (how much $\tau(x)$ varies across people) and the training sample size change which learner has the lowest CATE error?}
 
 \paragraph{Data.} Real data never reveal $\tau(x)$, so we use simulated data, where the true $\tau(x)$ is known for every test point. Each dataset has 25 continuous covariates, a binary treatment, and a continuous outcome. Data are generated with the back-door structural causal model \texttt{BDSCM} of the \texttt{causalscience} package (version 0.1.0a22). The propensity score $P(A=1\mid X)$ is kept in $[0.05,0.95]$. We vary two factors:
 \begin{itemize}
-  \item \textbf{Outcome shape.} \emph{joint}: one random neural network takes $(A,X)$ as input, so $\mu_0$ and $\mu_1$ share most of their structure. \emph{separate}: $\mu_0$ and $\mu_1$ are two independent random neural networks, so the effect varies strongly across people. \emph{null}: $\mu_0=\mu_1$, so $\tau(x)=0$.
+  \item \textbf{Effect heterogeneity.} \emph{joint} (small): one random neural network takes $(A,X)$ as input, so $\mu_0$ and $\mu_1$ share most of their structure and the effect varies little. \emph{separate} (large): $\mu_0$ and $\mu_1$ are two independent random neural networks, so the effect varies strongly across people. \emph{null} (none): $\mu_0=\mu_1$, so $\tau(x)=0$.
   \item \textbf{Training sample size} $n\in\{32,128,512,2048\}$, with an independent test set of 500 units.
 \end{itemize}
 Each of the 12 cells is repeated with 10 seeds; each seed draws a new data-generating process. As a check on semi-synthetic data, we also use the 10 standard realizations of IHDP (Hill, 2011; 747 units, 25 covariates), with a stratified 90/10 train/test split ($n=672$). Appendix~A gives the simulation details.
@@ -63,13 +63,13 @@ We report the mean and standard error (SE) over the 10 seeds. Lower is better.
   \centering
   \begin{subfigure}{0.49\textwidth}
     \includegraphics[width=\linewidth]{figs/r3_shape.pdf}
-    \caption{Outcome shape, $n=2048$.}
+    \caption{Effect heterogeneity, $n=2048$.}
   \end{subfigure}\hfill
   \begin{subfigure}{0.49\textwidth}
     \includegraphics[width=\linewidth]{figs/r2_samplesize.pdf}
-    \caption{Sample size, separate shape (log scale).}
+    \caption{Sample size, separate setting (log scale).}
   \end{subfigure}
-  \caption{CATE RMSE (mean $\pm$ SE over 10 seeds). \textbf{(a)} The best learner changes with the outcome shape: S wins when $\mu_0$ and $\mu_1$ share structure or the effect is zero; T wins when they differ. \textbf{(b)} DR and PW are unstable at small $n$; at $n=2048$, T is best and DR overtakes S.}
+  \caption{CATE RMSE (mean $\pm$ SE over 10 seeds). \textbf{(a)} The best learner changes with effect heterogeneity: S wins when the effect varies little or is zero; T wins when it varies a lot. \textbf{(b)} DR and PW are unstable at small $n$; at $n=2048$, T is best and DR overtakes S.}
   \label{fig:main}
 \end{figure}
 
@@ -79,7 +79,7 @@ We report the mean and standard error (SE) over the 10 seeds. Lower is better.
 \label{tab:main}
 \begin{tabular}{llcccc}
 \toprule
-Shape & $n$ & S & T & PW & DR \\
+Setting & $n$ & S & T & PW & DR \\
 \midrule
 joint    & 512  & \textbf{0.56} (0.15) & 0.73 (0.14) & 2.84 (0.64) & 1.51 (0.31) \\
 joint    & 2048 & \textbf{0.41} (0.09) & 0.52 (0.08) & 1.18 (0.27) & 0.56 (0.10) \\
@@ -93,17 +93,17 @@ IHDP     & 672  & 2.56 (1.48) & \textbf{1.91} (1.02) & 14.08 (4.62) & 2.52 (0.95
 \end{tabular}
 \end{table}
 
-\paragraph{Outcome shape decides the winner.} Figure~\ref{fig:main}(a) and Table~\ref{tab:main} show that the ranking of learners depends on the outcome shape. In the joint and null shapes, the S-learner has the lowest error (0.41 and 0.01 at $n=2048$), about 20\% and 98\% below the T-learner. In the separate shape, the T-learner is best (0.86), the DR-learner is close (0.91), and the S-learner is 20\% worse than T (1.03). The S-learner fits one model in which $A$ is one input among 26, so it tends to predict similar effects for everyone. This helps when the true effect is nearly constant and hurts when $\mu_0$ and $\mu_1$ are different functions.
+\paragraph{Effect heterogeneity decides the winner.} Figure~\ref{fig:main}(a) and Table~\ref{tab:main} show that the ranking of learners depends on effect heterogeneity. In the joint and null settings, the S-learner has the lowest error (0.41 and 0.01 at $n=2048$), about 20\% and 98\% below the T-learner. In the separate setting, the T-learner is best (0.86), the DR-learner is close (0.91), and the S-learner is 20\% worse than T (1.03). The S-learner fits one model in which $A$ is one input among 26, so it tends to predict similar effects for everyone. This helps when the true effect is nearly constant and hurts when $\mu_0$ and $\mu_1$ are different functions.
 
-\paragraph{Sample size decides whether DR pays off.} Figure~\ref{fig:main}(b) shows the separate shape across $n$. At $n\le 128$, DR and PW have errors 2 to 6 times larger than the plug-in learners, with large SEs; the inverse weights $1/\hat e$ reach 20 and make the pseudo-outcomes noisy. As $n$ grows, DR improves fastest: its error drops from 5.55 at $n=128$ to 0.91 at $n=2048$, and it passes the S-learner. The S-learner improves slowly (1.44 to 1.03) because it under-represents the variation of the effect. The same pattern holds in the joint shape (Appendix~B): DR reaches the T-learner only at $n=2048$ (0.56 vs.\ 0.52).
+\paragraph{Sample size decides whether DR pays off.} Figure~\ref{fig:main}(b) shows the separate setting across $n$. At $n\le 128$, DR and PW have errors 2 to 6 times larger than the plug-in learners, with large SEs; the inverse weights $1/\hat e$ reach 20 and make the pseudo-outcomes noisy. As $n$ grows, DR improves fastest: its error drops from 5.55 at $n=128$ to 0.91 at $n=2048$, and it passes the S-learner. The S-learner improves slowly (1.44 to 1.03) because it under-represents the variation of the effect. The same pattern holds in the joint setting (Appendix~B): DR reaches the T-learner only at $n=2048$ (0.56 vs.\ 0.52).
 
 \paragraph{IHDP check.} On IHDP, the T-learner has the lowest error (1.91), DR and S are similar (2.52 and 2.56), and PW is far worse (14.08). The SEs are large because only 75 test units and 10 realizations are available.
 
 \section{Interpretation and Recommendation}
 
-\paragraph{What the evidence supports.} No learner is best in every setting. In our simulations, the choice between S and T follows the similarity of $\mu_0$ and $\mu_1$: shared structure or no effect favors S, and different functions favor T. DR is competitive only with large samples, and PW is the least accurate learner in all but one cell.
+\paragraph{What the evidence supports.} No learner is best in every setting. In our simulations, the choice between S and T follows effect heterogeneity: small or no heterogeneity favors S, and large heterogeneity favors T. DR is competitive only with large samples, and PW is the least accurate learner in all but one cell.
 
-\paragraph{What remains uncertain.} We studied one overlap level, one base model without tuning, and outcome shapes produced by one simulator. Weaker overlap would likely hurt PW and DR more; tuned or more flexible base models could change the gaps between learners. Differences smaller than about two SEs, such as S vs.\ T in the separate shape at $n\le 128$, are not reliable.
+\paragraph{What remains uncertain.} We studied one overlap level, one base model without tuning, and outcome functions produced by one simulator. Weaker overlap would likely hurt PW and DR more; tuned or more flexible base models could change the gaps between learners. Differences smaller than about two SEs, such as S vs.\ T in the separate setting at $n\le 128$, are not reliable.
 
 \paragraph{When not to use these results.} The results assume no unmeasured confounding and adequate overlap, and they are measured against a known $\tau(x)$. They do not justify a treatment decision on real data, where these assumptions cannot be checked and the true effect is unknown.
 
@@ -126,7 +126,7 @@ IHDP     & 672  & 2.56 (1.48) & \textbf{1.91} (1.02) & 14.08 (4.62) & 2.52 (0.95
 \begin{itemize}
   \item \textbf{Covariates.} 25 continuous covariates from a Gaussian copula; each marginal is drawn from normal, uniform, beta, Laplace, or Student-$t$. All covariates are confounders.
   \item \textbf{Treatment.} For each seed, the propensity model is drawn uniformly from logistic, depth-3 decision tree, tanh neural network, or independent assignment ($p=0.5$). The propensity is mapped into $[0.05,0.95]$.
-  \item \textbf{Outcome.} Gaussian family with one-hidden-layer random networks (16 units). Noise standard deviation is drawn log-uniformly from $[0.1,3.0]$; the noise family is normal, Laplace, Student-$t$, or skew-normal; half of the processes are heteroscedastic. In the separate shape, $\mu_1$ is an independent network from $\mu_0$ (effect scale fixed at 1).
+  \item \textbf{Outcome.} Gaussian family with one-hidden-layer random networks (16 units). Noise standard deviation is drawn log-uniformly from $[0.1,3.0]$; the noise family is normal, Laplace, Student-$t$, or skew-normal; half of the processes are heteroscedastic. In the separate setting, $\mu_1$ is an independent network from $\mu_0$ (effect scale fixed at 1).
   \item \textbf{Sampling.} Training and test units are disjoint. Each training set has at least two units per arm, so that 2-fold cross-fitting is defined.
   \item \textbf{IHDP.} Realizations 1--10 from the CEVAE repository (6 continuous and 19 binary covariates). Errors are computed against the noiseless $\mu_0,\mu_1$ provided with each realization.
   \item \textbf{Software.} Python, \texttt{xgboost}, \texttt{scikit-learn}, \texttt{causalscience} 0.1.0a22. The full grid runs in a few minutes on a laptop.
@@ -139,7 +139,7 @@ IHDP     & 672  & 2.56 (1.48) & \textbf{1.91} (1.02) & 14.08 (4.62) & 2.52 (0.95
 \caption{CATE RMSE, mean (SE) over 10 seeds, for every cell of the simulation grid.}
 \begin{tabular}{llcccc}
 \toprule
-Shape & $n$ & S & T & PW & DR \\
+Setting & $n$ & S & T & PW & DR \\
 \midrule
 joint    & 32   & 1.04 (0.34) & 1.50 (0.32) & 5.45 (2.30) & 3.64 (0.98) \\
 joint    & 128  & 0.74 (0.21) & 1.02 (0.19) & 6.32 (2.41) & 4.27 (1.11) \\

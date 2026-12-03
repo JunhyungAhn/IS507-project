@@ -40,7 +40,7 @@ ax.set_ylabel("CATE RMSE (log)")
 ax.legend(ncol=4, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0))
 save(fig, "r2_samplesize.pdf")
 
-# R3: outcome-shape axis (n=2048)
+# R3: effect-heterogeneity axis (n=2048)
 modes = ["joint", "separate", "null"]
 x, w = np.arange(len(modes)), 0.2
 fig, ax = plt.subplots(figsize=(9, 4.6))
@@ -49,7 +49,7 @@ for k, l in enumerate(LEARNERS):
     e = [g.loc[(md, 2048, l), "sem"] for md in modes]
     ax.bar(x + (k - 1.5) * w, m, w, yerr=e, capsize=4, color=COLORS[l], label=l)
 ax.text(2 - 1.5 * w, 0.05, "≈0", ha="center", fontsize=15)
-ax.set_xticks(x, ["joint\n(shared)", "separate\n(different)", "null\n(no effect)"])
+ax.set_xticks(x, ["joint\n(small)", "separate\n(large)", "null\n(none)"])
 ax.set_ylabel("CATE RMSE")
 ax.legend(ncol=4, frameon=False, loc="upper left")
 ax.set_ylim(0, 1.9)

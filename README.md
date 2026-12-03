@@ -1,6 +1,6 @@
 # IS 507 Project (Team 17): Which Learner Should We Use to Estimate Heterogeneous Treatment Effects?
 
-Compares S-, T-, PW-, and DR-learners (XGBoost, 2-fold cross-fitting) on simulated data (BDSCM, outcome shape x sample size) and IHDP.
+Compares S-, T-, PW-, and DR-learners (XGBoost, 2-fold cross-fitting) on simulated data (BDSCM, effect heterogeneity x sample size) and IHDP.
 
 ## Files
 - `final/Team17_IS507_Final_Report.pdf`, `final/Team17_IS507_Final_Slides.pdf`: final report and slides (sources: `final/report.tex`, `final/main.tex`)

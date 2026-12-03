@@ -142,7 +142,7 @@ $\displaystyle =\ \mathbb{E}\Big[\,
 \textbf{Paper}: no single best learner. DR is best in theory (large $n$), not always in practice.
 
 \vspace{0.5cm}
-\textbf{Our question}: how do \textbf{sample size} and \textbf{outcome shape} change which learner works best?
+\textbf{Our question}: how do \textbf{sample size} and \textbf{effect heterogeneity} change which learner works best?
 \end{frame}
 
 
@@ -155,11 +155,11 @@ $\displaystyle =\ \mathbb{E}\Big[\,
     \toprule
     Data          & Simulated: 25 covariates $X$, binary $A$, known $\tau(X)$ \\
     Overlap       & $P(A=1\mid X)\in[0.05,\,0.95]$ \\
-    \textbf{Outcome shape} & How \textcolor{trt}{treated $\mu_1(X)$} and \textcolor{utr}{untreated $\mu_0(X)$} relate \newline
+    \textbf{Effect heterogeneity} & How much $\tau(X)$ varies across people \newline
       \begin{tabular}{@{}>{\textbullet\ }l@{\hspace{0.3cm}}l@{}}
-        \textbf{joint}    & similar: effect varies little across people \\
-        \textbf{separate} & different: effect varies a lot across people \\
-        \textbf{null}     & identical: no effect, $\tau(X)=0$ \\
+        \textbf{joint}    & small: $\mu_1$, $\mu_0$ share one model of $(A,X)$ \\
+        \textbf{separate} & large: $\mu_1$, $\mu_0$ are different functions \\
+        \textbf{null}     & none: $\mu_1=\mu_0$, so $\tau(X)=0$ \\
       \end{tabular} \\
     \textbf{Sample size} & Train $n$: 32, 128, 512, 2048 \quad Test: 500 \\
     Learners      & S, T, PW, DR \quad (XGBoost, 2-fold cross-fitting) \\
@@ -170,13 +170,13 @@ $\displaystyle =\ \mathbb{E}\Big[\,
 \end{frame}
 
 
-\begin{frame}{Result 1: Outcome Shape}
+\begin{frame}{Result 1: Effect Heterogeneity}
 \begin{center}
   \includegraphics[height=0.62\textheight]{figs/r3_shape.pdf}
 \end{center}
 \takeaway{\begin{itemize}
-  \item joint, null: S is best. Shared structure or no effect favors one model.
-  \item separate: T is best and DR is close. S falls behind.
+  \item Small or none (joint, null): S is best.
+  \item Large (separate): T is best, DR is close, S falls behind.
 \end{itemize}}
 \end{frame}
 
@@ -196,8 +196,8 @@ $\displaystyle =\ \mathbb{E}\Big[\,
 \vspace{0.3cm}
 \begin{itemize}
   \setlength{\itemsep}{0.45cm}
-  \item \textbf{No single best learner}: the winner depends on the outcome shape.
-  \item \textbf{Shared or no effect}: S. \quad \textbf{Different $\mu_0$, $\mu_1$}: T.
+  \item \textbf{No single best learner}: the winner depends on effect heterogeneity.
+  \item \textbf{Small or no heterogeneity}: S. \quad \textbf{Large}: T.
   \item \textbf{DR} needs a large $n$; it is unstable at small $n$. PW is worst.
   \item \textbf{Real-data check} (IHDP, $n=672$): T 1.91, DR 2.52, PW 14.08.
   \item \textbf{Limitation}: one overlap level, untuned XGBoost.
