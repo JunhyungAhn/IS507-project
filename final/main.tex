@@ -157,9 +157,9 @@ $\displaystyle =\ \mathbb{E}\Big[\,
     Overlap       & $P(A=1\mid X)\in[0.05,\,0.95]$ \\
     \textbf{Effect heterogeneity} & How much $\tau(X)$ varies across people \newline
       \begin{tabular}{@{}>{\textbullet\ }l@{\hspace{0.3cm}}l@{}}
-        \textbf{No effect} & $\mu_1=\mu_0$, so $\tau(X)=0$ \\
-        \textbf{Small}     & $\mu_1$, $\mu_0$ from one network $f(A,X)$ \\
-        \textbf{Large}     & $\mu_1$, $\mu_0$ from two unrelated networks \\
+        \textbf{No effect} & $\tau(X)=0$ for everyone \\
+        \textbf{Small}     & $\tau(X)$ varies little \quad (SD 0.35) \\
+        \textbf{Large}     & $\tau(X)$ varies a lot \quad (SD 1.53) \\
       \end{tabular} \\
     \textbf{Sample size} & Train $n$: 32, 128, 512, 2048 \quad Test: 500 \\
     Learners      & S, T, PW, DR \quad (XGBoost, 2-fold cross-fitting) \\
